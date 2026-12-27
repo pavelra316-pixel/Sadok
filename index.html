@@ -1,7 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Привод садка-призмы</title>
-<meta name="claude:search" content="Интерактивная 3D-модель и эскиз привода вращающегося рыбоводного садка-призмы: штурвал, червячный редуктор, цепь, звёздочки, подшипник и стопор. Модель можно крутить пальцем, поворачивать садок на грань и смотреть размеры деталей.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Садок-призма: люк и привод</title>
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style>
+</head>
+<body>
 <style>
 /* Layout: 3D stage first, controls under it, then detail cards, force path and the drawing sheet */
 :root{--bg:#eef2f6;--panel:#fff;--fg:#14233a;--mute:#546579;--line:#cbd5e1;--accent:#b4650a;--accent-soft:#fbead2;
@@ -18,7 +23,7 @@ p{margin:0 0 10px;max-width:65ch}
 .sub{color:var(--mute)}
 .stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 canvas{display:block;width:100%;height:clamp(360px,62vh,620px);touch-action:none;cursor:grab}
-.hud{position:absolute;left:10px;top:8px;font:13px/1.4 "IBM Plex Mono",ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none;font-variant-numeric:tabular-nums}
+.hud{max-width:calc(100% - 36px);position:absolute;left:10px;top:8px;font:13px/1.4 "IBM Plex Mono",ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none;font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 button{font:inherit;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
@@ -35,21 +40,24 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
 th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:560px){table{min-width:0;font-size:13px}th,td{padding:7px 5px}}
 .sheet{background:var(--sheet);border:1px solid var(--line);border-radius:8px}
 .sheet svg{display:block;width:1150px;height:auto}
 ul.check{padding-left:20px;max-width:68ch}ul.check li{margin-bottom:6px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <div class="wrap">
-<h1>Привод садка-призмы</h1>
-<p class="sub">Крути модель пальцем, щипком приближай. Нажми на деталь, чтобы увидеть размер и материал.</p>
-<div class="stage"><canvas id="cv" aria-label="3D-модель привода садка"></canvas><div class="hud" id="hud"></div></div>
+<h1>Садок-призма: люк и привод</h1>
+<p class="sub">Крутите модель пальцем, щипком приближайте. Нажмите на деталь, чтобы увидеть размер и материал.</p>
+<div class="stage"><canvas id="cv" aria-label="3D-модель садка-призмы с люком и приводом"></canvas><div class="hud" id="hud"></div></div>
 <div class="row">
+  <button class="go" id="hatch" aria-pressed="false">Открыть люк</button>
   <button class="go" id="step">Повернуть на одну грань</button>
   <button id="spin" aria-pressed="false">Крутить без остановки</button>
 </div>
 <div class="row" id="views">
   <button data-v="drive" aria-pressed="true">Привод</button>
+  <button data-v="hatch">Люк</button>
   <button data-v="all">Весь садок</button>
   <button data-v="wheel">Штурвал и редуктор</button>
   <button data-v="bear">Подшипник</button>
@@ -62,6 +70,14 @@ ul.check{padding-left:20px;max-width:68ch}ul.check li{margin-bottom:6px}
 </div>
 <div class="card" id="card" aria-live="polite"></div>
 <div class="row parts" id="parts"></div>
+
+<h2>Как моют: люк открывается наружу</h2>
+<ul class="check">
+<li><b>1. Наверх.</b> Штурвалом выводим грязную грань наверх и заводим стопор.</li>
+<li><b>2. Открыть.</b> Отпираем замки и откидываем грань наружу, как люк.</li>
+<li><b>3. Помыть.</b> Смытое обрастание летит за борт, а не на рыбу.</li>
+<li><b>4. Закрыть.</b> Проверяем все замки, снимаем стопор и берёмся за следующую грань.</li>
+</ul>
 
 <h2>Как идёт усилие</h2>
 <ol class="path">
@@ -82,7 +98,7 @@ ul.check{padding-left:20px;max-width:68ch}ul.check li{margin-bottom:6px}
 </table></div>
 
 <h2>Эскиз с размерами</h2>
-<p class="sub">Листай вбок. Этот же лист есть отдельным PDF формата A3.</p>
+<p class="sub">Листайте вбок.</p>
 <div class="sheet scroll"><svg xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Эскиз привода с размерами" viewBox="0 0 1190.551181 841.889764" xmlns="http://www.w3.org/2000/svg" version="1.1">
  
  <defs>
@@ -6265,13 +6281,16 @@ L 108 36
 
 <h2>Проверить до изготовления</h2>
 <ul class="check">
-<li><b>Момент на оси.</b> Измерь на пилоте динамометром на ободе штурвала. От него зависит весь подбор.</li>
-<li><b>Редуктор.</b> 400 Н·м близко к пределу для типоразмера 090. Сверь с каталогом производителя. Если мало, бери звёздочку z=48 или редуктор 110 (тогда пересчитай цепь и обороты).</li>
-<li><b>Стопор.</b> Червяк держит только в покое, от толчков волны может провернуться. Палец заводи всегда, когда не крутишь.</li>
-<li><b>Срезной штифт.</b> Должен срезаться примерно при 30 Н·м на штурвале. Диаметр подбери на стенде.</li>
-<li><b>Коррозия.</b> Нержавейку от оцинкованной стали отделяй полимерными прокладками.</li>
-<li><b>Рыба.</b> Крути медленно и смотри, не поднимает ли сетка рыбу из воды.</li>
-<li><b>Жёсткость каркаса.</b> Трубы ПНД гибкие. Проверь прогиб лучей и при необходимости добавь раскосы.</li>
+<li><b>Люк.</b> Открывать только на стопоре: откинутая грань нагружает ось примерно на 2 кН·м, вдвое больше расчётного для привода.</li>
+<li><b>Замки.</b> Через каждые 1–1,5 м, с двойной фиксацией и нахлёстом сетки, чтобы под водой не было щели.</li>
+<li><b>Форель.</b> Может выпрыгнуть: на время мойки натянуть на проём лёгкую сетку.</li>
+<li><b>Момент на оси.</b> Измерить на пилоте динамометром на ободе штурвала. От него зависит весь подбор.</li>
+<li><b>Редуктор.</b> 400 Н·м близко к пределу для типоразмера 090. Сверить с каталогом производителя. Если мало, взять звёздочку z=48 или редуктор 110 (тогда пересчитать цепь и обороты).</li>
+<li><b>Стопор.</b> Червяк держит только в покое, от толчков волны может провернуться. Палец должен быть заведён всегда, когда садок не крутят.</li>
+<li><b>Срезной штифт.</b> Должен срезаться примерно при 30 Н·м на штурвале. Диаметр подбирается на стенде.</li>
+<li><b>Коррозия.</b> Нержавейку от оцинкованной стали отделять полимерными прокладками.</li>
+<li><b>Рыба.</b> Крутить медленно и следить, не поднимает ли сетка рыбу из воды.</li>
+<li><b>Жёсткость каркаса.</b> Трубы ПНД гибкие. Проверить прогиб лучей и при необходимости добавить раскосы.</li>
 </ul>
 </div>
 <script>
@@ -6279,7 +6298,7 @@ L 108 36
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),hud=document.getElementById('hud');
 const PARTS={
  1:['Штурвал','Ø700 мм, 6 рукояток, ось на высоте около 1 м над настилом','Нержавеющая или крашеная сталь. Жёлтая рукоятка на модели нужна, чтобы считать обороты.'],
- 2:['Срезной штифт','алюминий, Ø3 мм, в ступице штурвала','Предохранитель: при перегрузе срезается он, а цепь и редуктор остаются целыми. Держи запасные.'],
+ 2:['Срезной штифт','алюминий, Ø3 мм, в ступице штурвала','Предохранитель: при перегрузе срезается он, а цепь и редуктор остаются целыми. Нужны запасные.'],
  3:['Редуктор червячный','NMRV 090, i = 50; вход Ø24, выход Ø35','Стоит на плите с пазами ±25 мм, этим натягивают цепь. В покое самотормозится, при толчках — не гарантированно.'],
  4:['Ведущая звёздочка','z = 16, шаг 25,4, делительный Ø130, шпонка 10×8','Нержавеющая сталь.'],
  5:['Цепь','16B-1 (шаг 25,4), 198 звеньев = 5,03 м, межосевое 2157 мм','Нержавеющая, разрывная нагрузка 36 кН по паспорту производителя цепи 16B-1. Нижняя половина работает в воде.'],
@@ -6289,13 +6308,23 @@ const PARTS={
  9:['Стопор','палец Ø20 и 6 проушин на торце садка','Находится над водой. Держит сам барабан, даже если лопнет цепь.'],
  10:['Стойка с раскосами','профильная труба 100×100×4','Редуктор и подшипник на одной жёсткой стойке, поэтому межосевое расстояние не гуляет от качки.'],
  11:['Кожух, поплавок, настил','поплавок ПНД Ø315, настил на отметке +250','Кожух закрывает цепь над водой, чтобы не затянуло руку или одежду.'],
+ 12:['Люк: откидная грань','рама 2 × 8 м на петлях, 6 замков через 1,3 м','Открывается наружу и только на стопоре: смытое обрастание уходит за борт, а не на рыбу. Замки с двойной фиксацией: защёлка и шплинт. Люк есть на каждой из шести граней.'],
  drum:['Садок','призма 6 граней, Ø4 м, длина 8 м','Каркас ПНД Ø110, ось на 1 м ниже уровня воды.']
 };
-const NAMES={1:'Штурвал',2:'Штифт',3:'Редуктор',4:'Звёздочка z16',5:'Цепь',6:'Звёздочка z40',7:'Цапфа и вал',8:'Подшипник',9:'Стопор',10:'Стойка',11:'Кожух и настил'};
+const NAMES={1:'Штурвал',2:'Штифт',3:'Редуктор',4:'Звёздочка z16',5:'Цепь',6:'Звёздочка z40',7:'Цапфа и вал',8:'Подшипник',9:'Стопор',10:'Стойка',11:'Кожух и настил',12:'Люк'};
 const show={water:true,net:false,guard:false,num:true};
 let sel=null,theta=0,pin=1,spin=false,job=null;
+let hatch=0,want=0,queued=false,openNext=false;
+const cleaned=[0,0,0,0,0,0],WASH=8/3.2,SWING=160*Math.PI/180;
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const DIRT=[...Array(6)].map(()=>[...Array(44)].map(()=>({x:.25+rnd()*7.5,s:.18+rnd()*1.64,r:.05+rnd()*.055,c:['#55742f','#7f8b3c','#6b5430'][rnd()*3|0],v:rnd()})));
+const FISH=[[1.1,-1.5,-.5],[2.3,-2.2,.4],[3.4,-1.3,.2],[4.7,-1.9,-.6],[5.9,-1.4,.5],[6.9,-2.3,-.1]];
+const LATCH=[.6,1.9,3.2,4.5,5.8,7.1];
+const topK=()=>(((1-Math.round(theta/(Math.PI/3)))%6)+6)%6;
+function flapPt(x,s,d=.07){const a=ease(hatch)*SWING;return[x,AX+Math.sqrt(3)+s*Math.sin(a)+d*Math.cos(a),1-s*Math.cos(a)+d*Math.sin(a)]}
 const VIEWS={
  drive:{t:[-.3,.1,.05],yaw:-.86,pitch:.22,dist:4.5,net:false,water:true,num:true},
+ hatch:{t:[3.9,.35,1.15],yaw:1.98,pitch:.4,dist:12.2,net:true,water:true,num:false},
  all:{t:[3.7,-.5,0],yaw:-.72,pitch:.46,dist:14,net:true,water:true,num:false},
  wheel:{t:[-.23,1.15,.1],yaw:-.62,pitch:.2,dist:2.1,net:false,water:true,num:true},
  bear:{t:[-.2,-1.0,0],yaw:-.8,pitch:.34,dist:1.7,net:false,water:false,num:true}
@@ -6362,12 +6391,46 @@ function drum(){
  tube([.06,AX,0],[7.94,AX,0],.054,'#9aa7b8',7,{seg:.5});
  for(let k=0;k<6;k++){const a=(k+.5)*Math.PI/3,p=r=>at(-.07,r*Math.cos(a),r*Math.sin(a));tube(p(1.73),p(1.65),.032,'#c0453a',9,{cap:'round'})}
  if(show.net){for(let k=0;k<6;k++){const p=V(0,k),q=V(0,k+1);
-   for(let j=1;j<8;j++){const m=mix(p,q,j/8);for(let x=0;x<8;x+=2)line([x,m[1],m[2]],[x+2,m[1],m[2]],col.net,.7,.45,'drum')}
-   for(let x=.5;x<8;x+=.5)if(x!==4)line([x,p[1],p[2]],[x,q[1],q[2]],col.net,.7,.45,'drum')}
+   if(hatch>0&&k===topK())continue;
+   const part=(!job&&!spin&&k===topK())?12:'drum';
+   for(let j=1;j<8;j++){const m=mix(p,q,j/8);for(let x=0;x<8;x+=2)line([x,m[1],m[2]],[x+2,m[1],m[2]],col.net,.7,.45,part)}
+   for(let x=.5;x<8;x+=.5)if(x!==4)line([x,p[1],p[2]],[x,q[1],q[2]],col.net,.7,.45,part);
+   const g=(k+.5)*Math.PI/3+theta,on=(x,s,d)=>{const m=mix(V(x,k),V(x,k+1),s/2);return[m[0],m[1]+d*Math.sin(g),m[2]+d*Math.cos(g)]};
+   for(const d of DIRT[k])if(d.x>cleaned[k])ball(on(d.x,d.s,.05),d.r,d.c,'drum',{flat:1});
+   for(const x of LATCH)ball(on(x,1.86,.06),.045,'#d23c30',part)}
   for(const x of[0,8])for(let k=0;k<6;k++)for(const r of[.5,1,1.5])line(V(x,k,r),V(x,k+1,r),col.net,.7,.45,'drum')}
 }
+function flap(){
+ if(hatch<=0)return;
+ const k=topK(),P=flapPt;
+ for(const s of[.07,1.93])tube(P(.08,s),P(7.92,s),.062,'#e8902a',12,{seg:.5});
+ for(const x of[.08,2,4,6,7.92])tube(P(x,.07),P(x,1.93),.05,'#e8902a',12);
+ for(let x=0;x<8;x++)face([P(x+.08,.07),P(x+.95,.07),P(x+.95,1.93),P(x+.08,1.93)],[0,1,0],'#ffd27a',12,{both:true,al:.28,bias:.05});
+ for(let j=1;j<8;j++)for(let x=0;x<8;x+=2)line(P(x+.04,j/4),P(x+1.96,j/4),col.net,.8,.75,12);
+ for(let x=.5;x<8;x+=.5)line(P(x,.07),P(x,1.93),col.net,.8,.75,12);
+ for(const x of LATCH)ball(P(x,1.93),.06,'#d23c30',12);
+ for(const d of DIRT[k]){
+  if(d.x>cleaned[k]){ball(P(d.x,d.s,.1),d.r,d.c,'drum',{flat:1});continue}
+  if(hatch<1)continue;
+  const age=(cleaned[k]-d.x)/WASH,p0=P(d.x,d.s,.1),y=p0[1]+.6*age-1.5*age*age;
+  if(y>0)ball([p0[0]+(d.v-.5)*age,y,p0[2]+(Math.max(.6,(2.7-p0[2])/1.2)+d.v*.5)*age],d.r*1.5,'#7a4f1e','drum',{flat:1,bias:-.4})}
+ // one worker: turns the wheel first, then washes from the walkway
+ const wx=Math.min(7.6,Math.max(.4,cleaned[k])),z=-3.07;
+ for(const s of[-.1,.1])tube([wx+s,.25,z],[wx+s*.5,.85,z],.06,'#26344d','drum',{seg:.2});
+ tube([wx,.85,z],[wx,1.38,z],.15,'#ef8a2b','drum',{seg:.2,cap:'round'});
+ ball([wx,1.64,z],.13,'#e9bd98','drum');ball([wx,1.75,z],.13,'#f2c230','drum',{bias:-.02});
+ tube([wx,1.3,z],[wx,1.22,-2.55],.03,'#26344d','drum',{seg:.1});
+ if(hatch===1&&cleaned[k]<8){const n=[wx,1.22,-2.55],t=P(wx,1,0);line(n,t,'#ffffff',5,.8,'drum',{bias:-.3});line(n,t,'#8fd0f2',2,1,'drum',{bias:-.31})}
+}
+function fish(){
+ if(!show.net)return;
+ for(const[x,y,z]of FISH){
+  face([...Array(12)].map((_,i)=>[x+.34*Math.cos(i/12*6.2832),y+.15*Math.sin(i/12*6.2832),z]),[0,0,1],'#ff8a1f','drum',{both:true,bias:-.9});
+  face([[x+.28,y,z],[x+.56,y+.15,z],[x+.56,y-.15,z]],[0,0,1],'#e06d10','drum',{both:true,bias:-.9});
+  ball([x-.19,y+.03,z],.036,'#1d2433','drum',{flat:1,bias:-.95})}
+}
 function build(){
- prims=[];drum();
+ prims=[];drum();flap();fish();
  const ts=theta*2.5,tw=theta*125,dark='#44546c';
  // shafts, key, flange
  for(const[x0,x1]of[[-.4,0],[8,8.4]])tube([x0,AX,0],[x1,AX,0],.03,'#cfd6df',7,{seg:.08});
@@ -6447,13 +6510,17 @@ function render(){
  over.forEach(draw1);
  drawn=under.concat(over);labels=[];ctx.globalAlpha=1;
  if(show.num){ctx.font='600 12px "IBM Plex Sans",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const[k,[p,dx,dy]]of Object.entries(ANCH)){const a=pr(p);if(a[2]<.12)continue;const x=a[0]+dx,y=a[1]+dy;if(x<12||x>W-12||y<12||y>H-12)continue;
+  for(const[k,[p,dx,dy]]of Object.entries({...ANCH,12:[flapPt(1.4,1.7),34,-22]})){const a=pr(p);if(a[2]<.12)continue;const x=a[0]+dx,y=a[1]+dy;if(x<12||x>W-12||y<12||y>H-12)continue;
    const on=String(sel)===k;ctx.strokeStyle=col.fg;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(x,y);ctx.stroke();
    ctx.fillStyle=on?col.accent:col.panel;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=on?col.panel:col.fg;ctx.fillText(k,x,y+.5);labels.push([x,y,k])}}
  const deg=Math.abs(theta)*180/Math.PI;
  let turns=Math.abs(theta)*125/(2*Math.PI);
  if(job)turns=Math.abs(theta-job.from)*125/(2*Math.PI);else if(!spin)turns=0;
- hud.textContent=job?`штурвал ${turns.toFixed(0)} из 21 об. · стопор ${pin<.5?'снят':'…'}`:spin?`садок повёрнут на ${(deg%360).toFixed(0)}° · стопор снят`:`стопор заведён · садок на ${(Math.round(deg/60)*60)%360}°`;
+ const n=cleaned.filter(v=>v>=8).length,cl=(show.net||hatch>0)?` · чисто ${n}/6`:'';
+ hud.textContent=job?`штурвал ${turns.toFixed(0)} из 21 об. · стопор ${pin<.5?'снят':'…'}`
+  :(hatch>0||want)?`люк ${hatch===1?'открыт':want?'открывается':'закрывается'} · на стопоре${cl}`
+  :spin?`садок повёрнут на ${(deg%360).toFixed(0)}° · стопор снят`
+  :`стопор заведён · садок на ${(Math.round(deg/60)*60)%360}°${cl}`;
 }
 let pending=false;const redraw=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;render()})}};
 function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;redraw()}
@@ -6462,17 +6529,30 @@ let last=0,fly=null,running=false;
 function loop(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(fly){fly.t+=dt/.6;const k=ease(Math.min(1,fly.t)),a=fly.a,b=fly.b;cam.t=mix(a.t,b.t,k);for(const n of['yaw','pitch','dist'])cam[n]=a[n]+(b[n]-a[n])*k;if(fly.t>=1)fly=null}
+ if(hatch!==want)hatch=want?Math.min(1,hatch+dt/1.8):Math.max(0,hatch-dt/1.4);
+ if(queued&&hatch===0){queued=false;job={t:0,from:theta}}
  if(job){job.t+=dt;const T=job.t;
-  if(T<.6)pin=1-T/.6;else if(T<7.6){pin=0;theta=job.from-Math.PI/3*ease((T-.6)/7)}else if(T<8.2){theta=job.from-Math.PI/3;pin=(T-7.6)/.6}else{theta=job.from-Math.PI/3;pin=1;job=null}}
- else if(spin){pin=0;theta-=dt*(Math.PI/3)/7}
+  if(T<.6)pin=1-T/.6;else if(T<7.6){pin=0;theta=job.from-Math.PI/3*ease((T-.6)/7)}else if(T<8.2){theta=job.from-Math.PI/3;pin=(T-7.6)/.6}else{theta=job.from-Math.PI/3;pin=1;job=null;if(openNext){openNext=false;openHatch()}}}
+ else if(spin&&hatch===0){pin=0;theta-=dt*(Math.PI/3)/7}
+ const k=topK(),washing=hatch===1&&want===1&&!job&&cleaned[k]<8+WASH*1.2;
+ if(washing)cleaned[k]+=dt*WASH;
  render();
- if(fly||job||spin)requestAnimationFrame(loop);else running=false;
+ if(fly||job||spin||queued||washing||hatch!==want)requestAnimationFrame(loop);else running=false;
 }
 const run=()=>{if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}};
 const $=id=>document.getElementById(id);
 const spinBtn=$('spin');
-$('step').onclick=()=>{if(job)return;spin=false;spinBtn.setAttribute('aria-pressed','false');theta=Math.round(theta/(Math.PI/3))*Math.PI/3;job={t:0,from:theta};run()};
-spinBtn.onclick=()=>{job=null;spin=!spin;spinBtn.setAttribute('aria-pressed',spin);if(!spin){theta=Math.round(theta/(Math.PI/3))*Math.PI/3;pin=1}run();redraw()};
+const hatchBtn=$('hatch');
+function setWant(v){want=v;hatchBtn.textContent=v?'Закрыть люк':'Открыть люк';hatchBtn.setAttribute('aria-pressed',!!v)}
+const snap=()=>{theta=Math.round(theta/(Math.PI/3))*Math.PI/3;pin=1};
+function stopSpin(){spin=false;spinBtn.setAttribute('aria-pressed','false');snap()}
+function openHatch(){setWant(1);go('hatch')}
+hatchBtn.onclick=()=>{
+ if(want){setWant(0);run();return}
+ if(job||queued){openNext=true;hatchBtn.textContent='Откроется после поворота';return}
+ stopSpin();openHatch()};
+$('step').onclick=()=>{if(job||queued)return;stopSpin();if(hatch>0||want){setWant(0);queued=true}else job={t:0,from:theta};run()};
+spinBtn.onclick=()=>{job=null;queued=false;openNext=false;setWant(0);spin=!spin;spinBtn.setAttribute('aria-pressed',spin);if(!spin)snap();run();redraw()};
 const TG={tWater:'water',tNet:'net',tGuard:'guard',tNum:'num'};
 const sync=()=>{for(const[id,k]of Object.entries(TG))$(id).setAttribute('aria-pressed',show[k])};
 for(const[id,k]of Object.entries(TG))$(id).onclick=()=>{show[k]=!show[k];sync();redraw()};
@@ -6480,8 +6560,8 @@ function go(v){const b=VIEWS[v];fly={t:0,a:{t:[...cam.t],yaw:cam.yaw,pitch:cam.p
  document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));run()}
 document.querySelectorAll('#views button').forEach(x=>x.onclick=()=>go(x.dataset.v));
 function select(k){
- sel=k;const c=$('card');
- if(k===null)c.innerHTML='<h3>Штурвал → редуктор → цепь → садок</h3><p style="margin:0">Как на велосипеде, только наоборот: маленькая звёздочка крутит большую, поэтому садок идёт медленно, но с большим усилием. Нажми на деталь или номер.</p>';
+ sel=k;const c=$('card');if(String(k)==='12'){show.net=true;sync()}
+ if(k===null)c.innerHTML='<h3>Штурвал → редуктор → цепь → садок</h3><p style="margin:0">Как на велосипеде, только наоборот: маленькая звёздочка крутит большую, поэтому садок идёт медленно, но с большим усилием. Кнопка «Открыть люк» показывает, как моют грань. Нажмите на деталь или номер.</p>';
  else{const p=PARTS[k];c.innerHTML=`<h3>${k==='drum'?'':k+'. '}${p[0]}</h3><div class="spec">${p[1]}</div><p style="margin:0">${p[2]}</p>`}
  document.querySelectorAll('#parts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===String(k)));redraw()}
 for(const[k,n]of Object.entries(NAMES)){const b=document.createElement('button');b.dataset.k=k;b.textContent=k+'. '+n;b.setAttribute('aria-pressed','false');b.onclick=()=>select(String(sel)===k?null:k);$('parts').appendChild(b)}
@@ -6510,4 +6590,5 @@ readColors();select(null);resize();
 })();
 </script>
 
-</body></html>
+</body>
+</html>
